@@ -1,0 +1,109 @@
+#1. LOAD DATA SET
+
+import numpy as np
+import pandas as pd
+
+data_url = "https://raw.githubusercontent.com/jbrownlee/Datasets/master/housing.data"
+columns_names = ['CRIM', 'ZN', 'INDUS', 'CHAS', 'NOX', 'RM', 'AGE', 'DIS', 'RAD', 'TAX', 'PTRATIO', 'B', 'LSTAT', 'MEDV']
+df=pd.read_csv(data_url, delimiter=r"\s+",names=columns_names)
+
+#2. SPLIT THE DATA SET
+
+from sklearn.model_selection import train_test_split
+#X = df[['CRIM', 'ZN', 'INDUS', 'CHAS', 'NOX', 'RM', 'AGE','DIS', 'RAD', 'TAX', 'PTRATIO', 'B', 'LSTAT']]
+X = df.drop('MEDV', axis=1)
+y = df['MEDV']
+
+X_train, X_test, y_train, y_test= train_test_split(X,y,test_size=0.2, random_state=42)
+
+#3. TRAIN MODELS
+#----------------------------------------------------------------------
+#Import regression models
+from sklearn.linear_model import LinearRegression, Ridge, Lasso
+lr=LinearRegression()
+ridge=Ridge(alpha=1.0)
+lasso=Lasso(alpha=0.1)
+
+#Fit each model on the training data.
+lr.fit(X_train, y_train)
+ridge.fit(X_train, y_train)
+lasso.fit(X_train, y_train)
+
+#4. Evaluate Models
+#----------------------------------------------------------------------
+#	Predict on the test set:
+y_pred_lr = lr.predict(X_test)
+y_pred_ridge =ridge.predict(X_test)
+y_pred_lasso =lasso.predict(X_test)
+
+#	Calculate metrics=================================================MSE,RMSE,R2 SCore,MAE:
+#	Calculate Mean Squared Error (MSE)=====================================================:
+from sklearn.metrics import mean_squared_error
+#mse = mean_squared_error(y_test, y_pred)
+mse_lr=mean_squared_error(y_test, y_pred_lr)
+mse_ridge=mean_squared_error(y_test, y_pred_ridge)
+mse_lasso=mean_squared_error(y_test, y_pred_lasso)
+
+#Comparison of MSE scores for Linear Regression, Ridge Regression and Lasso Regression
+print("MSE scores of different regressions on Test Data Set:")
+print("=======================================================\n")
+print(f"MSE score of Linear Regression: {mse_lr}")
+print(f"MSE score of Ridge Regression: {mse_ridge}")
+print(f"MSE score of Lasso Regression: {mse_lasso}")
+print("--------------------------------------------------------------------------------------\n\n")
+
+#	Calculate Root Mean Squared Error (RMSE)=================================================:
+#rmse_lr = np.sqrt(mse)
+#Comparison of RMSE scores for Linear Regression, Ridge Regression and Lasso Regression
+print("RMSE scores of different regressions on Test Data Set:")
+print("=======================================================\n")
+print(f"RMSE score of Linear Regression: {np.sqrt(mse_lr)}")
+print(f"RMSE score of Ridge Regression: {np.sqrt(mse_ridge)}")
+print(f"RMSE score of Lasso Regression: {np.sqrt(mse_lasso)}")
+print("--------------------------------------------------------------------------------------\n\n")
+
+#	Calculate metrics=================================================R2:
+from sklearn.metrics import r2_score
+#r2 = r2_score(y_test, y_pred)
+r2_lr=r2_score(y_test, y_pred_lr)
+r2_ridge=r2_score(y_test, y_pred_ridge)
+r2_lasso=r2_score(y_test, y_pred_lasso)
+
+#Comparison of R2 scores for Linear Regression, Ridge Regression and Lasso Regression
+print("R2 scores of different regressions on Test Data Set:")
+print("=======================================================\n")
+print(f"R2 score of Linear Regression: {r2_lr}")
+print(f"R2 score of Ridge Regression: {r2_ridge}")
+print(f"R2 score of Lasso Regression: {r2_lasso}")
+print("--------------------------------------------------------------------------------------\n\n")
+
+#	Calculate metrics=================================================Mean Absolute Error (MAE):
+from sklearn.metrics import mean_absolute_error
+#mae = mean_absolute_error(y_test, y_pred)
+mae_lr=mean_absolute_error(y_test, y_pred_lr)
+mae_ridge=mean_absolute_error(y_test, y_pred_ridge)
+mae_lasso=mean_absolute_error(y_test, y_pred_lasso)
+
+#Comparison of R2 scores for Linear Regression, Ridge Regression and Lasso Regression
+print("MAE scores of different regressions on Test Data Set:")
+print("=======================================================\n")
+print(f"MAE score of Linear Regression: {mae_lr}")
+print(f"MAE score of Ridge Regression: {mae_ridge}")
+print(f"MAE score of Lasso Regression: {mae_lasso}")
+print("--------------------------------------------------------------------------------------\n\n")
+
+
+#Represent results in a tabular format
+data = {
+    'Model': ['Linear Regression', 'Ridge Regression', 'Lasso Regression'],
+    'MSE': [mse_lr, mse_ridge, mse_lasso],
+    'RMSE': [np.sqrt(mse_lr), np.sqrt(mse_ridge), np.sqrt(mse_lasso)],
+    'R²': [r2_lr, r2_ridge, r2_lasso],
+    'MAE': [mae_lr, mae_ridge, mae_lasso]
+}
+
+df = pd.DataFrame(data)
+
+df.set_index('Model', inplace=True)
+
+print(df)
